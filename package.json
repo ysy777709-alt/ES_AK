@@ -1,6 +1,7 @@
 {
-  "name": "gemini-telegram-bot",
+  "name": "es-ak",
   "version": "1.0.0",
+  "main": "api/webhook.js",
   "dependencies": {
     "telegraf": "^4.15.3",
     "@google/generative-ai": "^0.11.1"
