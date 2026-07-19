@@ -33,3 +33,21 @@ export default async function handler(req, res) {
     return res.status(200).send('OK'); // نرسل OK لتليجرام حتى لا يكرر الطلب
   }
 }
+export default async function handler(req, res) {
+  if (req.method === 'POST') {
+    const { message } = req.body;
+    
+    // محاولة للرد المباشر على تليجرام لتأكيد الاستلام
+    await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 
+        chat_id: message.chat.id, 
+        text: "تم استلام رسالتك بنجاح!" 
+      }),
+    });
+    
+    return res.status(200).send('OK');
+  }
+  return res.status(200).send('Bot is active');
+}
