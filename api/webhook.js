@@ -51,3 +51,28 @@ export default async function handler(req, res) {
   }
   return res.status(200).send('Bot is active');
 }
+export default async function handler(req, res) {
+  const TELEGRAM_TOKEN = "8238445630:AAHnYX-NhjK3jBsu_bTmjetTmwxHRoE3D-Q";
+  
+  // التأكد من أن الطلب من تليجرام
+  if (req.method === 'POST') {
+    const update = req.body;
+    
+    if (update.message && update.message.text) {
+      const chatId = update.message.chat.id;
+      
+      // إرسال رد فوري للتأكد من أن الكود يعمل
+      await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: "البوت يعمل الآن بنجاح!"
+        }),
+      });
+    }
+    return res.status(200).send('OK');
+  }
+  
+  return res.status(200).send('Bot is active');
+}
