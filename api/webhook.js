@@ -1,29 +1,37 @@
-const { Telegraf } = require('telegraf');
-const { GoogleGenerativeAI } = require("@google/generative-ai");
+import { OpenAI } from 'openai';
 
-const bot = new Telegraf(process.env.TELEGRAM_TOKEN);
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+export default async function handler(req, res) {
+  // إعداد OpenAI (الذي يتصل بـ OpenRouter)
+  const client = new OpenAI({
+    baseURL: "https://openrouter.ai/api/v1",
+    apiKey: process.env.GEMINI_API_KEY, 
+  });
 
-module.exports = async (req, res) => {
-  try {
-    if (req.method === 'POST') {
-      await bot.handleUpdate(req.body);
+  if (req.method === 'POST') {
+    const { message } = req.body;
+    
+    try {
+      // 1. إرسال الرسالة للنموذج (Gemini عبر OpenRouter)
+      const completion = await client.chat.completions.create({
+        model: "google/gemini-flash-1.5-exp",
+        messages: [{ role: "user", content: message.text }],
+      });
+
+      const reply = completion.choices[0].message.content;
+      
+      // 2. إرسال الرد لتليجرام
+      await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: message.chat.id, text: reply }),
+      });
+
+      return res.status(200).send('OK');
+    } catch (error) {
+      console.error("خطأ:", error);
+      return res.status(500).send('Error');
     }
-    res.status(200).send('Bot is active!');
-  } catch (err) {
-    res.status(500).send('Error');
   }
-};
-
-bot.on('text', async (ctx) => {
-  try {
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-    const result = await model.generateContent(ctx.message.text);
-    const response = await result.response;
-    ctx.reply(response.text());
-  } catch (error) {
-    ctx.reply('حدث خطأ في الاتصال بخدمة Gemini.');
-  }
-});
-
+  return res.status(200).send('Bot is running');
+}
 
