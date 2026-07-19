@@ -1,10 +1,9 @@
 {
-  "name": "es-ak",
+  "name": "telegram-bot",
   "version": "1.0.0",
+  "type": "module",
   "main": "api/webhook.js",
   "dependencies": {
-    "telegraf": "^4.15.3",
-    "openai": "^4.0.0"
+    "openai": "^4.50.0"
   }
 }
-
